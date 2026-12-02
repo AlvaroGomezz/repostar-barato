@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import datos as datos_mod
 from . import historico
-from .config import RAIZ, ZONA, cargar_sitio
+from .config import LANZAMIENTO, RAIZ, ZONA, cargar_sitio
 from .web import Web
 
 
@@ -48,7 +48,10 @@ def main() -> int:
 
     carpeta_hist = Path(args.historico)
     from datetime import timedelta
-    hist = historico.cargar(carpeta_hist, completo_desde=datos.actualizado.date() - timedelta(days=40))
+    # Completos: los últimos 40 días y TODOS los días con noticia (desde el lanzamiento), porque las
+    # noticias de cada día se vuelven a escribir en cada ejecución y necesitan el detalle de ese día.
+    completo_desde = min(LANZAMIENTO, datos.actualizado.date() - timedelta(days=40))
+    hist = historico.cargar(carpeta_hist, completo_desde=completo_desde)
     hist.pop(datos.actualizado.date(), None)  # el día de hoy se calcula con los datos actuales
     snap = historico.instantanea(datos)
     if not args.no_guardar_historico:
